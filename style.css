@@ -96,8 +96,11 @@ h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
 .scale-mark {
   position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px;
   background: var(--ink); box-shadow: 0 0 0 2px var(--mix-base);
-  transform-origin: left; transition: left .9s cubic-bezier(.2, .8, .2, 1);
 }
+/* 唯一的動態：第一次載入時刻度從左端滑到目前溫度。
+ * 用 keyframes 只寫 from：元素本身已在正確位置，動畫沒跑也不會停在錯的地方。 */
+.scale-mark.enter { animation: mark-in .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes mark-in { from { left: 0; } }
 .scale-ticks { position: relative; height: 1.3em; margin-top: 6px; font-size: .78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .scale-ticks span { position: absolute; top: 0; transform: translateX(-50%); }
 .scale-ticks span.start { transform: none; }
@@ -158,5 +161,6 @@ th:first-child, td:first-child { text-align: left; }
   .stat-vals { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scale-mark, .chev { transition: none; }
+  .scale-mark.enter { animation: none; }
+  .chev { transition: none; }
 }

@@ -236,8 +236,9 @@
         bar.setAttribute('aria-hidden', 'true');
         const mark = el('span', 'scale-mark');
         const pct = Math.min(100, Math.max(0, (d.outletC - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100));
-        // 唯一的動態：第一次載入時刻度從左端移到目前溫度（減少動態效果時直接定位）
-        mark.style.left = state.firstPaint && !REDUCED ? '0%' : pct + '%';
+        mark.style.left = pct + '%';
+        // 唯一的動態：第一次載入時從左端滑入（CSS keyframes；減少動態效果時不加）
+        if (state.firstPaint && !REDUCED) mark.classList.add('enter');
         bar.appendChild(mark);
         scale.appendChild(bar);
         const ticks = el('div', 'scale-ticks');
@@ -252,7 +253,6 @@
         });
         scale.appendChild(ticks);
         panel.appendChild(scale);
-        if (state.firstPaint && !REDUCED) requestAnimationFrame(function () { requestAnimationFrame(function () { mark.style.left = pct + '%'; }); });
       }
 
       if (d.capturedAt) {
