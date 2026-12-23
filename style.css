@@ -1,95 +1,189 @@
+/* 宿舍熱水溫度 —「儀表板」風格：等寬數字、溫度刻度、暖色系強調。
+ * 主題：預設跟隨系統；data-theme="light"／"dark" 時強制套用（見 theme.js）。 */
+
 :root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --text: #1c2026;
-  --muted: #5d6673;
-  --border: #e2e6eb;
-  --accent: #d9480f;
-  --chip: #eef1f4;
-  --chip-on: #1c2026;
-  --chip-on-text: #ffffff;
-  --dorm1: #d9480f;
-  --dorm2: #1971c2;
-  --shadow: 0 1px 3px rgba(0, 0, 0, .06);
+  --bg: #f4f1ec;
+  --bg-grad: radial-gradient(1200px 500px at 85% -10%, #ffe2cc 0%, transparent 60%);
+  --surface: #fffdf9;
+  --surface-2: #f6f1ea;
+  --text: #1d1a16;
+  --muted: #6b6258;
+  --border: #e4dbd0;
+  --accent: #c2410c;
+  --dorm1: #d4500f;
+  --dorm2: #0f7a8a;
+  --stale: #a35200;
+  --focus: #c2410c;
+  --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 8px 24px -12px rgba(60, 40, 20, .18);
+  --gauge: linear-gradient(90deg, #3b82c4 0%, #6bb7a6 25%, #e9b949 55%, #e0702b 78%, #c2281b 100%);
+  color-scheme: light;
 }
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121418;
-    --card: #1b1e24;
-    --text: #e8eaee;
-    --muted: #9aa3ae;
-    --border: #2c3139;
-    --accent: #ff8a4c;
-    --chip: #262a31;
-    --chip-on: #e8eaee;
-    --chip-on-text: #121418;
-    --dorm1: #ff8a4c;
-    --dorm2: #5aa9f0;
+  :root:not([data-theme="light"]) {
+    --bg: #111113;
+    --bg-grad: radial-gradient(1200px 500px at 85% -10%, rgba(255, 120, 40, .16) 0%, transparent 60%);
+    --surface: #19191c;
+    --surface-2: #212125;
+    --text: #f1ede7;
+    --muted: #a39b91;
+    --border: #2c2c31;
+    --accent: #ff8a3d;
+    --dorm1: #ff8a3d;
+    --dorm2: #3cc4d2;
+    --stale: #ffb366;
+    --focus: #ff8a3d;
     --shadow: none;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #111113;
+  --bg-grad: radial-gradient(1200px 500px at 85% -10%, rgba(255, 120, 40, .16) 0%, transparent 60%);
+  --surface: #19191c;
+  --surface-2: #212125;
+  --text: #f1ede7;
+  --muted: #a39b91;
+  --border: #2c2c31;
+  --accent: #ff8a3d;
+  --dorm1: #ff8a3d;
+  --dorm2: #3cc4d2;
+  --stale: #ffb366;
+  --focus: #ff8a3d;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: var(--bg-grad), var(--bg);
+  background-attachment: fixed;
   color: var(--text);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font: 400 16px/1.55 "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
-main, .top, footer { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 24px; }
-h1 { margin: 0; font-size: 1.6rem; }
-h2 { margin: 0; font-size: 1.1rem; }
-.sub, .muted { color: var(--muted); }
-.sub { margin: 4px 0 0; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mono, .temp, .stat-num, table td { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+main, .top, .foot { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 8px; }
+.skip:focus { left: 16px; z-index: 10; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+
+/* ── 頁首 ─────────────────────────────────────────── */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 28px; padding-bottom: 8px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  background: conic-gradient(from 200deg, #3b82c4, #e9b949, #e0702b, #c2281b, #3b82c4);
+  box-shadow: inset 0 0 0 6px var(--surface);
+  border: 1px solid var(--border);
+}
+.eyebrow { margin: 0; font-size: .78rem; letter-spacing: .12em; color: var(--muted); font-weight: 500; }
+h1 { margin: 2px 0 0; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 900; letter-spacing: .02em; }
+h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.controls { display: flex; gap: 8px; }
+.ctl {
+  min-height: 40px; min-width: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: 500 .9rem/1 inherit; font-family: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ctl:hover { border-color: var(--muted); }
+
+/* ── 目前溫度卡片 ─────────────────────────────────── */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 18px 0 14px; }
 .card {
-  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-  padding: 16px 18px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 18px 20px 16px; box-shadow: var(--shadow);
 }
-.card .name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.card .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.card .temp { font-size: 2.6rem; font-weight: 700; line-height: 1.1; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
-.card .temp small { font-size: 1.1rem; font-weight: 600; color: var(--muted); }
-.card .na { font-size: 1.3rem; color: var(--muted); margin: 14px 0 8px; }
-.card .time { color: var(--muted); font-size: .9rem; }
-.card .stale { color: #b35c00; font-size: .85rem; margin-top: 4px; }
-@media (prefers-color-scheme: dark) { .card .stale { color: #ffb366; } }
+.card::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--c, var(--accent));
+}
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card .name { font-weight: 700; font-size: 1.05rem; }
+.card .label { color: var(--muted); font-size: .82rem; }
+.card-body { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 6px; }
+.temp { font-size: clamp(2.8rem, 9vw, 3.6rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.temp .unit { font-size: 1.1rem; font-weight: 500; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.card .na { font-size: 1.25rem; color: var(--muted); padding: 14px 0 6px; }
+.spark { width: 120px; height: 44px; flex: none; }
+.spark path.line { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark path.area { fill: var(--c, var(--accent)); opacity: .12; }
+.gauge { position: relative; height: 8px; border-radius: 999px; background: var(--gauge); margin: 16px 0 4px; }
+.gauge .pin {
+  position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 3px solid var(--text); transform: translate(-50%, -50%);
+  transition: left .6s cubic-bezier(.2, .8, .2, 1);
+}
+.gauge-scale { display: flex; justify-content: space-between; font: 500 .72rem/1 "IBM Plex Mono", monospace; color: var(--muted); }
+.card .time { margin-top: 10px; color: var(--muted); font-size: .86rem; }
+.card .stale { margin-top: 4px; color: var(--stale); font-size: .84rem; font-weight: 500; }
 
+/* ── 使用說明 ─────────────────────────────────────── */
+.guide {
+  background: var(--surface-2); border: 1px dashed var(--border); border-radius: 14px;
+  padding: 4px 16px; margin-bottom: 14px;
+}
+.guide summary { cursor: pointer; padding: 10px 0; font-weight: 700; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "?"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: .8rem; font-weight: 900; }
+.guide summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .2s; }
+.guide[open] summary::after { transform: rotate(180deg); }
+.guide-list { margin: 0 0 12px; padding-left: 1.3em; display: grid; gap: 8px; color: var(--text); }
+.guide-list b { margin-right: .4em; }
+.guide-list span { color: var(--muted); }
+
+/* ── 面板 ─────────────────────────────────────────── */
 .panel {
-  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-  padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
 }
-.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip {
-  border: 0; border-radius: 999px; padding: 6px 12px; background: var(--chip); color: var(--text);
-  font: inherit; font-size: .9rem; cursor: pointer;
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.hint { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }
+.seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.seg button {
+  min-height: 36px; min-width: 52px; padding: 0 12px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--muted); font: 500 .9rem/1 "IBM Plex Mono", monospace; cursor: pointer;
 }
-.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-text); }
-.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .chart-box { position: relative; height: 300px; }
 .empty { text-align: center; color: var(--muted); margin: 8px 0 0; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 12px; }
-.stat { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
-.stat b { display: block; margin-bottom: 2px; }
-.stat span { font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
+.stat { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; background: var(--surface-2); }
+.stat-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92rem; margin-bottom: 6px; }
+.stat-title i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+.stat-row { display: flex; justify-content: space-between; gap: 8px; }
+.stat-row div { display: grid; }
+.stat-row small { color: var(--muted); font-size: .75rem; }
+.stat-num { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .table-wrap { margin-top: 12px; }
-.table-wrap summary { cursor: pointer; color: var(--muted); }
+.table-wrap summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: .9rem; font-variant-numeric: tabular-nums; }
-th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; }
 
-footer { padding-bottom: 32px; font-size: .85rem; }
-footer p { margin: 4px 0; }
+/* ── 頁尾 ─────────────────────────────────────────── */
+.foot { padding-top: 6px; padding-bottom: 36px; font-size: .84rem; color: var(--muted); }
+.foot p { margin: 4px 0; display: flex; align-items: center; gap: 8px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22a06b; box-shadow: 0 0 0 0 rgba(34, 160, 107, .5); animation: pulse 2.4s infinite; }
+.live-dot.off { background: var(--stale); animation: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 160, 107, .45); } 70% { box-shadow: 0 0 0 8px rgba(34, 160, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 160, 107, 0); } }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .chart-box { height: 240px; }
-  .card .temp { font-size: 2.2rem; }
+  .spark { width: 96px; }
+  .panel { padding: 14px; }
+  .seg button { min-width: 44px; padding: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+  .gauge .pin, .guide summary::after { transition: none; }
 }

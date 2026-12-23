@@ -22,7 +22,8 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `index.html`、`style.css`、`app.js` | 頁面、版面（手機、深色模式）、圖表與中英文切換 |
+| `index.html`、`style.css`、`app.js` | 頁面、版面（手機版面）、圖表、使用說明與中英文切換 |
+| `theme.js` | 深色／淺色／跟隨系統主題，在畫面繪製前套用，避免閃爍 |
 | `config.js` | 資料來源網址、更新間隔、多久沒更新要提示 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案 |
 

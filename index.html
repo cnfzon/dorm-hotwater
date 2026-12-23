@@ -4,36 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
   <title>宿舍熱水溫度</title>
   <meta name="description" content="北科大東校區宿舍一舍、二舍的熱水出水溫度與趨勢">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="style.css">
+  <!-- 在畫面繪製前套用使用者選的主題，避免閃一下 -->
+  <script src="theme.js"></script>
 </head>
 <body>
+  <a class="skip" href="#main" data-i18n="skip">跳到主要內容</a>
+
   <header class="top">
-    <div>
-      <h1 data-i18n="title">宿舍熱水溫度</h1>
-      <p class="sub" data-i18n="subtitle">一舍、二舍的出水溫度</p>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">東校區宿舍 · 熱水系統</p>
+        <h1 data-i18n="title">宿舍熱水溫度</h1>
+      </div>
     </div>
-    <button id="lang" class="chip" type="button" aria-label="Switch language">English</button>
+    <div class="controls">
+      <button id="theme" class="ctl" type="button"></button>
+      <button id="lang" class="ctl" type="button" aria-label="Switch language">EN</button>
+    </div>
   </header>
 
-  <main>
-    <section aria-labelledby="now-h">
-      <h2 id="now-h" class="sr-only" data-i18n="now">目前溫度</h2>
+  <main id="main">
+    <section class="now" aria-labelledby="now-h">
+      <h2 id="now-h" class="sr-only" data-i18n="now">目前出水溫度</h2>
       <div id="cards" class="cards" aria-live="polite"></div>
     </section>
 
+    <details class="guide" id="guide">
+      <summary><span data-i18n="guideTitle">怎麼看這個網頁？</span></summary>
+      <ol class="guide-list">
+        <li><b data-i18n="g1t">大數字</b><span data-i18n="g1">是熱水從儲槽送出時的溫度（出水溫度），下方是這筆資料的更新時間；不是今天的資料會加上日期。</span></li>
+        <li><b data-i18n="g2t">溫度刻度</b><span data-i18n="g2">卡片上的色條標出目前溫度落在 35～70°C 的哪個位置；旁邊的小折線是最近 1 小時的變化。</span></li>
+        <li><b data-i18n="g3t">溫度趨勢</b><span data-i18n="g3">點 1h／5h／12h／24h 切換時間範圍。實線是平均溫度，淡色區域是該時段的最低到最高；手指按住或滑鼠移到圖上可看精確數值。</span></li>
+        <li><b data-i18n="g4t">歷史紀錄</b><span data-i18n="g4">每天的最低、最高、平均溫度，可切換 7／30／90 天；展開「每日明細」看表格。</span></li>
+        <li><b data-i18n="g5t">更新頻率</b><span data-i18n="g5">資料約每 5 分鐘更新，頁面開著會自動重新整理；超過 15 分鐘沒有新資料時，卡片會顯示「已 N 分鐘沒有更新」。</span></li>
+        <li><b data-i18n="g6t">小提醒</b><span data-i18n="g6">這是出水口的溫度，熱水經過管線到各樓層後，水龍頭的溫度通常會略低一些。</span></li>
+      </ol>
+    </details>
+
     <section class="panel" aria-labelledby="trend-h">
       <div class="panel-head">
-        <h2 id="trend-h" data-i18n="trend">溫度趨勢</h2>
-        <div class="tabs" role="group" aria-label="range" id="ranges">
-          <button type="button" class="chip" data-range="1h">1h</button>
-          <button type="button" class="chip" data-range="5h">5h</button>
-          <button type="button" class="chip" data-range="12h">12h</button>
-          <button type="button" class="chip" data-range="24h">24h</button>
+        <div>
+          <h2 id="trend-h" data-i18n="trend">溫度趨勢</h2>
+          <p class="hint" data-i18n="trendHint">實線為平均，淡色區域為最低～最高</p>
+        </div>
+        <div class="seg" role="group" aria-labelledby="trend-h" id="ranges">
+          <button type="button" data-range="1h">1h</button>
+          <button type="button" data-range="5h">5h</button>
+          <button type="button" data-range="12h">12h</button>
+          <button type="button" data-range="24h">24h</button>
         </div>
       </div>
       <div class="chart-box"><canvas id="trend-chart" role="img" aria-label="trend"></canvas></div>
@@ -43,11 +72,14 @@
 
     <section class="panel" aria-labelledby="hist-h">
       <div class="panel-head">
-        <h2 id="hist-h" data-i18n="history">歷史紀錄</h2>
-        <div class="tabs" role="group" aria-label="days" id="days">
-          <button type="button" class="chip" data-days="7" data-i18n="d7">7 天</button>
-          <button type="button" class="chip" data-days="30" data-i18n="d30">30 天</button>
-          <button type="button" class="chip" data-days="90" data-i18n="d90">90 天</button>
+        <div>
+          <h2 id="hist-h" data-i18n="history">歷史紀錄</h2>
+          <p class="hint" data-i18n="histHint">每日平均，淡色區域為當天最低～最高</p>
+        </div>
+        <div class="seg" role="group" aria-labelledby="hist-h" id="days">
+          <button type="button" data-days="7" data-i18n="d7">7 天</button>
+          <button type="button" data-days="30" data-i18n="d30">30 天</button>
+          <button type="button" data-days="90" data-i18n="d90">90 天</button>
         </div>
       </div>
       <div class="chart-box"><canvas id="daily-chart" role="img" aria-label="history"></canvas></div>
@@ -58,10 +90,10 @@
     </section>
   </main>
 
-  <footer>
-    <p id="status" class="muted"></p>
-    <p class="muted" id="footer-note"></p>
-    <p class="muted">北科大東校區宿舍自治委員會</p>
+  <footer class="foot">
+    <p><span class="live-dot" id="live-dot" aria-hidden="true"></span><span id="status"></span></p>
+    <p id="footer-note"></p>
+    <p data-i18n="org">北科大東校區宿舍自治委員會</p>
   </footer>
 
   <script src="config.js"></script>
