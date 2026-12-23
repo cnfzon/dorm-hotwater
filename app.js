@@ -9,52 +9,56 @@
   const STALE_MS = Math.max(5, Number(CFG.staleMinutes) || 15) * 60000;
   const TZ = 'Asia/Taipei';
   const DORMS = ['dorm_1', 'dorm_2'];
-  const GAUGE_MIN = 35, GAUGE_MAX = 70;
+  const SCALE_MIN = 35, SCALE_MAX = 70;
+  /** 熱影像色階：溫度 → 顏色（與 style.css 的 .scale-bar 一致） */
+  const THERMAL = [[35, '#2f7cc4'], [45, '#4bb3a4'], [52, '#f2b33d'], [58, '#ee7a2e'], [66, '#d9362b']];
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const TEXT = {
     zh: {
-      skip: '跳到主要內容', eyebrow: '東校區宿舍 · 熱水系統', title: '宿舍熱水溫度', now: '目前出水溫度',
+      skip: '跳到主要內容', title: '宿舍熱水溫度', lede: '一舍、二舍熱水出水口的溫度，約每 5 分鐘更新。', now: '目前出水溫度',
+      tSystem: '系統', tLight: '淺色', tDark: '深色', themeGroup: '主題',
       guideTitle: '怎麼看這個網頁？',
-      g1t: '大數字', g1: '是熱水從儲槽送出時的溫度（出水溫度），下方是這筆資料的更新時間；不是今天的資料會加上日期。',
-      g2t: '溫度刻度', g2: '卡片上的色條標出目前溫度落在 35～70°C 的哪個位置；旁邊的小折線是最近 1 小時的變化。',
-      g3t: '溫度趨勢', g3: '點 1h／5h／12h／24h 切換時間範圍。實線是平均溫度，淡色區域是該時段的最低到最高；手指按住或滑鼠移到圖上可看精確數值。',
-      g4t: '歷史紀錄', g4: '每天的最低、最高、平均溫度，可切換 7／30／90 天；展開「每日明細」看表格。',
-      g5t: '更新頻率', g5: '資料約每 5 分鐘更新，頁面開著會自動重新整理；超過 15 分鐘沒有新資料時，卡片會顯示「已 N 分鐘沒有更新」。',
-      g6t: '小提醒', g6: '這是出水口的溫度，熱水經過管線到各樓層後，水龍頭的溫度通常會略低一些。',
-      trend: '溫度趨勢', trendHint: '實線為平均，淡色區域為最低～最高',
-      history: '歷史紀錄', histHint: '每日平均，淡色區域為當天最低～最高',
-      noData: '這段時間沒有資料', d7: '7 天', d30: '30 天', d90: '90 天', table: '每日明細',
-      org: '北科大東校區宿舍自治委員會',
-      footer: '資料約每 5 分鐘更新。溫度為熱水出水口的量測值，僅供參考。',
-      outlet: '出水溫度', updated: '更新時間', na: '暫時無法提供',
-      min: '最低', max: '最高', avg: '平均', date: '日期',
-      fetched: '頁面更新於', unavailable: '暫時無法取得資料，請稍後再試', lang: 'EN',
-      stale: function (s) { return '⏳ 已 ' + s + '沒有更新'; }, minutes: ' 分鐘', hours: ' 小時', days: ' 天',
-      theme: { system: '系統', light: '淺色', dark: '深色' }, themeLabel: '切換主題，目前：',
+      g1t: '大數字與底色', g1: '熱水離開儲槽時的溫度。底色跟著溫度變化：越接近紅色越熱，越接近藍色越涼。',
+      g2t: '更新時間', g2: '這筆溫度量測的時間；不是今天的資料會加上日期。超過 15 分鐘沒有新資料時，會標出已經多久沒有更新。',
+      g3t: '溫度變化', g3: '切換 1、5、12、24 小時。線是平均溫度，淡色範圍是這段時間的最低到最高；按住或滑過圖表可看精確數值。',
+      g4t: '每日紀錄', g4: '每天的最低、最高與平均，可切換 7、30、90 天；展開「每日明細」看表格。',
+      g5t: '實際用水', g5: '這是出水口的溫度，熱水經過管線到各樓層後，水龍頭的溫度通常會再低一些。',
+      trend: '溫度變化', trendNote: '線為平均溫度，淡色範圍為最低到最高。',
+      r1h: '1 小時', r5h: '5 小時', r12h: '12 小時', r24h: '24 小時',
+      history: '每日紀錄', histNote: '每天的平均溫度，淡色範圍為當天最低到最高。',
+      d7: '7 天', d30: '30 天', d90: '90 天', table: '每日明細',
+      noData: '這段時間沒有資料。', org: '北科大東校區宿舍自治委員會',
+      outlet: '出水溫度', updated: function (s) { return s + ' 更新'; }, na: '暫時無法提供',
+      sparkCap: '最近 1 小時', min: '最低', max: '最高', avg: '平均', date: '日期',
+      fetched: function (s) { return '頁面在 ' + s + ' 取得最新資料'; },
+      unavailable: '暫時讀不到資料，頁面會自動重試；也可以稍後重新整理。',
+      stale: function (s) { return '已 ' + s + '沒有更新'; }, minutes: ' 分鐘', hours: ' 小時', days: ' 天',
+      lang: 'English', langCode: 'en',
     },
     en: {
-      skip: 'Skip to content', eyebrow: 'EAST CAMPUS DORMS · HOT WATER', title: 'Dorm Hot Water', now: 'Outlet temperature now',
+      skip: 'Skip to content', title: 'Dorm hot water', lede: 'Outlet temperature for Dorm 1 and Dorm 2, updated about every 5 minutes.', now: 'Outlet temperature now',
+      tSystem: 'System', tLight: 'Light', tDark: 'Dark', themeGroup: 'Theme',
       guideTitle: 'How to read this page',
-      g1t: 'Big number', g1: 'is the temperature of hot water leaving the tank (outlet temperature). Below it is when the reading was taken; older readings include the date.',
-      g2t: 'Scale', g2: 'The colored bar shows where the temperature sits between 35 and 70°C; the small line is the last hour.',
-      g3t: 'Trend', g3: 'Switch between 1h / 5h / 12h / 24h. The solid line is the average; the shaded band is the min–max. Hover or press and hold for exact values.',
-      g4t: 'History', g4: 'Daily min, max and average for 7 / 30 / 90 days. Open “Daily details” for the table.',
-      g5t: 'Updates', g5: 'Data updates about every 5 minutes and the page refreshes on its own. If nothing new arrives for 15 minutes, the card says how long it has been.',
-      g6t: 'Note', g6: 'This is measured at the outlet. After travelling through the pipes, the water at your tap is usually a little cooler.',
-      trend: 'Trend', trendHint: 'Line: average · band: min–max',
-      history: 'History', histHint: 'Daily average · band: daily min–max',
-      noData: 'No data in this period', d7: '7 days', d30: '30 days', d90: '90 days', table: 'Daily details',
-      org: 'Student Dormitory Committee, NTUT East Campus',
-      footer: 'Updates about every 5 minutes. Measured at the hot water outlet, for reference only.',
-      outlet: 'Outlet', updated: 'Updated', na: 'Not available right now',
-      min: 'Min', max: 'Max', avg: 'Avg', date: 'Date',
-      fetched: 'Page refreshed at', unavailable: 'Data isn’t available right now. Please try again later.', lang: '中文',
-      stale: function (s) { return '⏳ No update for ' + s; }, minutes: ' min', hours: ' h', days: ' days',
-      theme: { system: 'System', light: 'Light', dark: 'Dark' }, themeLabel: 'Change theme, current: ',
+      g1t: 'Number and color', g1: 'The temperature of hot water leaving the tank. The background follows it: redder is hotter, bluer is cooler.',
+      g2t: 'Update time', g2: 'When the reading was taken; older readings include the date. If nothing new arrives for 15 minutes, the panel says how long it has been.',
+      g3t: 'Temperature change', g3: 'Switch between 1, 5, 12 and 24 hours. The line is the average; the shaded band is the range from lowest to highest. Hover or press and hold for exact values.',
+      g4t: 'Daily record', g4: 'Daily lowest, highest and average for 7, 30 or 90 days. Open "Daily details" for the table.',
+      g5t: 'At your tap', g5: 'This is measured at the outlet. After travelling through the pipes, the water at your tap is usually a little cooler.',
+      trend: 'Temperature change', trendNote: 'Line: average. Shaded band: lowest to highest.',
+      r1h: '1 hour', r5h: '5 hours', r12h: '12 hours', r24h: '24 hours',
+      history: 'Daily record', histNote: 'Daily average. Shaded band: the day’s lowest to highest.',
+      d7: '7 days', d30: '30 days', d90: '90 days', table: 'Daily details',
+      noData: 'No data in this period.', org: 'Student Dormitory Committee, NTUT East Campus',
+      outlet: 'Outlet', updated: function (s) { return 'Updated ' + s; }, na: 'Not available right now',
+      sparkCap: 'Last hour', min: 'Low', max: 'High', avg: 'Avg', date: 'Date',
+      fetched: function (s) { return 'Latest data fetched at ' + s; },
+      unavailable: 'Can’t load the data right now. The page retries on its own, or refresh later.',
+      stale: function (s) { return 'No update for ' + s; }, minutes: ' min', hours: ' h', days: ' days',
+      lang: '中文', langCode: 'zh-Hant',
     },
   };
-  const THEME_ICON = { system: '◐', light: '☀', dark: '☾' };
-  const THEME_ORDER = ['system', 'light', 'dark'];
+  const THEMES = ['system', 'light', 'dark'];
 
   const state = {
     lang: (function () {
@@ -62,11 +66,11 @@
       if (saved === 'zh' || saved === 'en') return saved;
       return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
     })(),
-    theme: THEME_ORDER.indexOf(load('hw_theme')) >= 0 ? load('hw_theme') : 'system',
+    theme: THEMES.indexOf(load('hw_theme')) >= 0 ? load('hw_theme') : 'system',
     range: ['1h', '5h', '12h', '24h'].indexOf(load('hw_range')) >= 0 ? load('hw_range') : '24h',
     days: [7, 30, 90].indexOf(Number(load('hw_days'))) >= 0 ? Number(load('hw_days')) : 30,
     current: null, spark: null, series: null, daily: null,
-    trendChart: null, dailyChart: null, ok: true,
+    trendChart: null, dailyChart: null, ok: true, firstPaint: true,
   };
 
   // ── 工具 ────────────────────────────────────────────────────
@@ -80,8 +84,14 @@
     if (text !== undefined) n.textContent = text;
     return n;
   }
+  function svgEl(markup) {
+    const wrap = document.createElement('span');
+    wrap.innerHTML = markup; // 僅用於本檔案內寫死的圖示，不含任何外部資料
+    return wrap.firstChild;
+  }
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-  function color(id) { return css(id === 'dorm_1' ? '--dorm1' : '--dorm2'); }
+  function seriesColor(id) { return css(id === 'dorm_1' ? '--s1' : '--s2'); }
+  const DASH = { dorm_1: [], dorm_2: [7, 5] };
   function alpha(hex, a) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex);
     if (!m) return hex;
@@ -90,6 +100,21 @@
   }
   function fmt1(v) { return v === null || v === undefined ? '—' : Number(v).toFixed(1); }
   function dormName(id, names) { return names && names[state.lang] ? names[state.lang] : id; }
+
+  /** 溫度 → 熱影像色 */
+  function thermal(v) {
+    if (v <= THERMAL[0][0]) return THERMAL[0][1];
+    for (let i = 1; i < THERMAL.length; i++) {
+      if (v <= THERMAL[i][0]) {
+        const a = THERMAL[i - 1], b = THERMAL[i];
+        const k = (v - a[0]) / (b[0] - a[0]);
+        const ca = parseInt(a[1].slice(1), 16), cb = parseInt(b[1].slice(1), 16);
+        const ch = function (s) { return Math.round(((ca >> s) & 255) + (((cb >> s) & 255) - ((ca >> s) & 255)) * k); };
+        return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+      }
+    }
+    return THERMAL[THERMAL.length - 1][1];
+  }
 
   const fmtParts = new Intl.DateTimeFormat('en-GB', {
     timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
@@ -135,18 +160,20 @@
   function applyTheme() {
     if (state.theme === 'system') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', state.theme);
-    const b = $('theme');
-    const name = TEXT[state.lang].theme[state.theme];
-    b.textContent = THEME_ICON[state.theme] + ' ' + name;
-    b.setAttribute('aria-label', t('themeLabel') + name);
+    $('theme').setAttribute('aria-label', t('themeGroup'));
+    document.querySelectorAll('[data-theme-opt]').forEach(function (b) {
+      const on = b.getAttribute('data-theme-opt') === state.theme;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
   }
 
-  // ── 目前溫度卡片 ────────────────────────────────────────────
+  // ── 兩棟宿舍 ────────────────────────────────────────────────
   function sparkSvg(points) {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'spark');
-    svg.setAttribute('viewBox', '0 0 120 44');
+    svg.setAttribute('viewBox', '0 0 132 52');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
     const vals = points.filter(function (p) { return p[1] !== null; });
@@ -155,70 +182,93 @@
     let lo = Math.min.apply(null, vals.map(function (p) { return p[1]; }));
     let hi = Math.max.apply(null, vals.map(function (p) { return p[1]; }));
     if (hi - lo < 1) { lo -= 0.5; hi += 0.5; }
-    const xy = vals.map(function (p) {
-      return [((p[0] - t0) / Math.max(1, t1 - t0)) * 118 + 1, 40 - ((p[1] - lo) / (hi - lo)) * 36];
-    });
-    const d = 'M' + xy.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' L');
-    const area = document.createElementNS(NS, 'path');
-    area.setAttribute('class', 'area');
-    area.setAttribute('d', d + ' L' + xy[xy.length - 1][0].toFixed(1) + ' 44 L' + xy[0][0].toFixed(1) + ' 44 Z');
-    const line = document.createElementNS(NS, 'path');
-    line.setAttribute('class', 'line');
-    line.setAttribute('d', d);
-    svg.appendChild(area);
-    svg.appendChild(line);
+    const d = 'M' + vals.map(function (p) {
+      const x = ((p[0] - t0) / Math.max(1, t1 - t0)) * 128 + 2;
+      const y = 48 - ((p[1] - lo) / (hi - lo)) * 44;
+      return x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' L');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
     return svg;
   }
 
-  function renderCards() {
-    const box = $('cards');
+  const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+  function renderDorms() {
+    const box = $('dorms');
     box.textContent = '';
     if (!state.current) {
-      box.appendChild(el('p', 'empty', t('unavailable')));
+      const p = el('p', 'dorm', t('unavailable'));
+      box.appendChild(p);
       return;
     }
     state.current.dorms.forEach(function (d) {
-      const card = el('article', 'card');
-      card.style.setProperty('--c', color(d.id));
-      const head = el('div', 'card-head');
-      head.appendChild(el('span', 'name', dormName(d.id, d.name)));
-      head.appendChild(el('span', 'label', t('outlet')));
-      card.appendChild(head);
+      const has = d.outletC !== null && d.capturedAt;
+      const panel = el('section', 'dorm');
+      panel.setAttribute('aria-label', dormName(d.id, d.name));
+      if (has) panel.style.setProperty('--t', thermal(d.outletC));
 
-      const body = el('div', 'card-body');
-      if (d.outletC === null || !d.capturedAt) {
-        body.appendChild(el('div', 'na', t('na')));
-      } else {
+      const name = el('h3', 'dorm-name', dormName(d.id, d.name));
+      name.appendChild(el('small', '', t('outlet')));
+      panel.appendChild(name);
+
+      const reading = el('div', 'reading');
+      if (has) {
         const temp = el('div', 'temp', Number(d.outletC).toFixed(1));
-        temp.appendChild(el('span', 'unit', '°C'));
-        body.appendChild(temp);
+        temp.appendChild(el('span', 'deg', '°C'));
+        reading.appendChild(temp);
+      } else {
+        reading.appendChild(el('div', 'na', t('na')));
       }
       const sp = state.spark && state.spark.dorms[d.id];
-      if (sp) body.appendChild(sparkSvg(sp.points.map(function (p) { return [p[0], p[1]]; })));
-      card.appendChild(body);
+      if (sp && sp.points.length > 1) {
+        const wrap = el('div');
+        wrap.appendChild(sparkSvg(sp.points.map(function (p) { return [p[0], p[1]]; })));
+        wrap.appendChild(el('span', 'spark-cap', t('sparkCap')));
+        reading.appendChild(wrap);
+      }
+      panel.appendChild(reading);
 
-      if (d.outletC !== null) {
-        const g = el('div', 'gauge');
-        g.setAttribute('role', 'img');
-        g.setAttribute('aria-label', fmt1(d.outletC) + '°C');
-        const pin = el('span', 'pin');
-        const pct = Math.min(100, Math.max(0, (d.outletC - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN) * 100));
-        pin.style.left = pct + '%';
-        g.appendChild(pin);
-        card.appendChild(g);
-        const scale = el('div', 'gauge-scale');
-        [35, 45, 55, 70].forEach(function (v) { scale.appendChild(el('span', '', v + '°')); });
-        card.appendChild(scale);
+      if (has) {
+        const scale = el('div', 'scale');
+        const bar = el('div', 'scale-bar');
+        bar.setAttribute('aria-hidden', 'true');
+        const mark = el('span', 'scale-mark');
+        const pct = Math.min(100, Math.max(0, (d.outletC - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100));
+        // 唯一的動態：第一次載入時刻度從左端移到目前溫度（減少動態效果時直接定位）
+        mark.style.left = state.firstPaint && !REDUCED ? '0%' : pct + '%';
+        bar.appendChild(mark);
+        scale.appendChild(bar);
+        const ticks = el('div', 'scale-ticks');
+        ticks.setAttribute('aria-hidden', 'true');
+        // 刻度依實際溫度定位（等距排列會讓 45°、55° 的位置不準）
+        [35, 45, 55, 70].forEach(function (v) {
+          const tick = el('span', '', v + '°');
+          const at = (v - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100;
+          tick.style.left = at + '%';
+          if (at === 0) tick.className = 'start'; else if (at === 100) tick.className = 'end';
+          ticks.appendChild(tick);
+        });
+        scale.appendChild(ticks);
+        panel.appendChild(scale);
+        if (state.firstPaint && !REDUCED) requestAnimationFrame(function () { requestAnimationFrame(function () { mark.style.left = pct + '%'; }); });
       }
 
       if (d.capturedAt) {
         const at = Date.parse(d.capturedAt);
-        card.appendChild(el('div', 'time', t('updated') + ' ' + smartTime(at)));
+        panel.appendChild(el('div', 'meta', TEXT[state.lang].updated(smartTime(at))));
         const age = Date.now() - at;
-        if (age > STALE_MS) card.appendChild(el('div', 'stale', TEXT[state.lang].stale(ageText(age))));
+        if (age > STALE_MS) {
+          const s = el('div', 'stale');
+          s.appendChild(svgEl(CLOCK));
+          s.appendChild(document.createTextNode(TEXT[state.lang].stale(ageText(age))));
+          panel.appendChild(s);
+        }
       }
-      box.appendChild(card);
+      box.appendChild(panel);
     });
+    if (state.current) state.firstPaint = false;
   }
 
   // ── 圖表 ────────────────────────────────────────────────────
@@ -231,46 +281,82 @@
     return out;
   }
 
+  /** 在每條線的最後一點旁直接標上宿舍名稱，取代圖例（不靠顏色辨識） */
+  const endLabels = {
+    id: 'endLabels',
+    afterDatasetsDraw: function (chart) {
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '700 13px "Noto Sans TC", sans-serif';
+      ctx.textBaseline = 'middle';
+      const placed = [];
+      chart.data.datasets.forEach(function (ds, i) {
+        if (ds._band || !ds._name) return;
+        const meta = chart.getDatasetMeta(i);
+        const pts = meta.data.filter(function (p) { return p && !p.skip; });
+        if (!pts.length) return;
+        const last = pts[pts.length - 1];
+        let y = last.y;
+        placed.forEach(function (py) { if (Math.abs(py - y) < 16) y = py + (y >= py ? 16 : -16); });
+        placed.push(y);
+        const w = ctx.measureText(ds._name).width;
+        const x = Math.min(last.x + 6, chart.chartArea.right - w - 2);
+        ctx.fillStyle = css('--paper');
+        ctx.fillRect(x - 3, y - 9, w + 6, 18);
+        ctx.fillStyle = ds.borderColor;
+        ctx.fillText(ds._name, x, y);
+      });
+      ctx.restore();
+    },
+  };
+
   function lineDatasets(dorms, getX) {
     const sets = [];
     DORMS.forEach(function (id) {
       const d = dorms[id];
       if (!d) return;
-      const c = color(id);
+      const c = seriesColor(id);
       const name = dormName(id, d.name);
       sets.push({ label: name + ' min', data: d.points.map(function (p) { return { x: getX(p), y: p.min }; }),
         borderWidth: 0, pointRadius: 0, fill: false, _band: true });
       sets.push({ label: name + ' max', data: d.points.map(function (p) { return { x: getX(p), y: p.max }; }),
-        borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: alpha(c, 0.16), _band: true });
-      sets.push({ label: name, data: d.points.map(function (p) { return { x: getX(p), y: p.avg }; }),
-        borderColor: c, backgroundColor: c, borderWidth: 2.25, pointRadius: 0, pointHitRadius: 10, tension: 0.3, fill: false });
+        borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: alpha(c, 0.14), _band: true });
+      sets.push({ label: name, _name: name, data: d.points.map(function (p) { return { x: getX(p), y: p.avg }; }),
+        borderColor: c, backgroundColor: c, borderWidth: 2.25, borderDash: DASH[id], pointRadius: 0, pointHitRadius: 12,
+        tension: 0.3, fill: false });
     });
     return sets;
   }
 
   function chartOptions(xScale) {
-    const text = css('--text'), muted = css('--muted'), grid = css('--border');
-    if (window.Chart) Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, monospace';
+    const ink = css('--ink'), pipe = css('--pipe'), rule = css('--rule');
+    if (window.Chart) Chart.defaults.font.family = '"Noto Sans TC", system-ui, sans-serif';
     return {
       responsive: true, maintainAspectRatio: false, animation: false, parsing: false, normalized: true,
+      layout: { padding: { right: 46 } },
       interaction: { mode: 'index', intersect: false },
       scales: {
-        x: Object.assign({ grid: { color: grid, drawTicks: false }, border: { display: false },
-          ticks: { color: muted, maxRotation: 0, padding: 8 } }, xScale),
-        y: { grid: { color: grid, drawTicks: false }, border: { display: false },
-          ticks: { color: muted, padding: 8, callback: function (v) { return v + '°'; } } },
+        x: Object.assign({ grid: { display: false }, border: { color: rule }, ticks: { color: pipe, maxRotation: 0, padding: 6 } }, xScale),
+        y: { grid: { color: rule, drawTicks: false }, border: { display: false },
+          ticks: { color: pipe, padding: 8, callback: function (v) { return v + '°'; } } },
       },
       plugins: {
-        legend: { position: 'bottom', labels: { color: text, usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, padding: 16,
-          filter: function (item, data) { return !data.datasets[item.datasetIndex]._band; } } },
+        legend: { display: false },
         tooltip: {
-          backgroundColor: css('--surface'), titleColor: text, bodyColor: text, borderColor: grid, borderWidth: 1,
-          padding: 10, displayColors: true, boxPadding: 4,
+          backgroundColor: css('--paper'), titleColor: ink, bodyColor: ink, borderColor: rule, borderWidth: 1,
+          padding: 10, boxPadding: 4,
           filter: function (item) { return !item.dataset._band; },
           callbacks: { label: function (c) { return ' ' + c.dataset.label + '  ' + fmt1(c.parsed.y) + '°C'; } },
         },
       },
     };
+  }
+
+  function lineSwatch(id) {
+    const dash = DASH[id].length ? ' stroke-dasharray="5 4"' : '';
+    const s = svgEl('<svg viewBox="0 0 26 8" aria-hidden="true"><path d="M1 4h24" stroke-width="2.5"' + dash + '/></svg>');
+    s.style.color = seriesColor(id);
+    return s;
   }
 
   function renderTrend() {
@@ -294,34 +380,35 @@
         options: chartOptions({
           type: 'linear', min: s.from, max: s.to,
           afterBuildTicks: function (axis) { axis.ticks = alignedTicks(s.from, s.to, TICK_STEP_MIN[s.range] || 60); },
-          ticks: { color: css('--muted'), maxRotation: 0, padding: 8, autoSkip: true, autoSkipPadding: 12,
+          ticks: { color: css('--pipe'), maxRotation: 0, padding: 6, autoSkip: true, autoSkipPadding: 12,
             callback: function (v) { return hhmm(v); } },
         }),
+        plugins: [endLabels],
       });
     }
+    // 文字摘要：圖表的無障礙替代內容（canvas 以 aria-describedby 指向這裡）
     DORMS.forEach(function (id) {
       const d = s.dorms[id];
       if (!d) return;
       const st = d.stats;
-      const box = el('div', 'stat');
-      box.style.setProperty('--c', color(id));
-      const title = el('div', 'stat-title');
-      title.appendChild(el('i'));
-      title.appendChild(document.createTextNode(dormName(id, d.name)));
-      box.appendChild(title);
+      const row = el('div', 'stat');
+      const key = el('span', 'stat-key');
+      key.appendChild(lineSwatch(id));
+      key.appendChild(document.createTextNode(dormName(id, d.name)));
+      row.appendChild(key);
+      const vals = el('span', 'stat-vals');
       if (!st.count) {
-        box.appendChild(el('div', 'hint', t('noData')));
+        vals.textContent = t('noData');
       } else {
-        const row = el('div', 'stat-row');
         [['min', st.min], ['avg', st.avg], ['max', st.max]].forEach(function (x) {
-          const c = el('div');
-          c.appendChild(el('small', '', t(x[0])));
-          c.appendChild(el('span', 'stat-num', fmt1(x[1]) + '°'));
-          row.appendChild(c);
+          const v = el('span');
+          v.appendChild(el('small', '', t(x[0])));
+          v.appendChild(document.createTextNode(fmt1(x[1]) + '°C'));
+          vals.appendChild(v);
         });
-        box.appendChild(row);
       }
-      statsBox.appendChild(box);
+      row.appendChild(vals);
+      statsBox.appendChild(row);
     });
   }
 
@@ -343,9 +430,10 @@
       data: { datasets: lineDatasets(dorms, function (p) { return p.i; }) },
       options: chartOptions({
         type: 'linear', min: 0, max: Math.max(0, dates.length - 1),
-        ticks: { color: css('--muted'), maxRotation: 0, padding: 8, autoSkipPadding: 16, stepSize: 1,
+        ticks: { color: css('--pipe'), maxRotation: 0, padding: 6, autoSkipPadding: 16, stepSize: 1,
           callback: function (v) { const d = dates[v]; return d ? d.slice(5).replace('-', '/') : ''; } },
       }),
+      plugins: [endLabels],
     });
 
     const head = el('tr');
@@ -380,8 +468,9 @@
       const v = t(n.getAttribute('data-i18n'));
       if (typeof v === 'string') n.textContent = v;
     });
-    $('footer-note').textContent = t('footer');
-    $('lang').textContent = t('lang');
+    const langBtn = $('lang');
+    langBtn.textContent = t('lang');
+    langBtn.setAttribute('lang', t('langCode'));
     document.querySelectorAll('#ranges [data-range]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === state.range));
     });
@@ -392,13 +481,12 @@
   }
 
   function renderStatus() {
-    $('status').textContent = state.ok ? t('fetched') + ' ' + hhmm(Date.now()) : t('unavailable');
-    $('live-dot').classList.toggle('off', !state.ok);
+    $('status').textContent = state.ok ? TEXT[state.lang].fetched(hhmm(Date.now())) : t('unavailable');
   }
 
   function renderAll() {
     applyText();
-    renderCards();
+    renderDorms();
     renderTrend();
     renderDaily();
     renderStatus();
@@ -418,15 +506,28 @@
     renderAll();
   }
 
+  // ── 互動 ────────────────────────────────────────────────────
   $('lang').addEventListener('click', function () {
     state.lang = state.lang === 'zh' ? 'en' : 'zh';
     save('hw_lang', state.lang);
     renderAll();
   });
-  $('theme').addEventListener('click', function () {
-    state.theme = THEME_ORDER[(THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length];
-    save('hw_theme', state.theme);
+  function setTheme(mode) {
+    state.theme = mode;
+    save('hw_theme', mode);
     renderAll(); // 圖表顏色取自 CSS 變數，要重畫
+  }
+  $('theme').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-theme-opt]');
+    if (b) setTheme(b.getAttribute('data-theme-opt'));
+  });
+  // radiogroup 的鍵盤操作：左右方向鍵切換
+  $('theme').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const i = THEMES.indexOf(state.theme) + (e.key === 'ArrowRight' ? 1 : -1);
+    setTheme(THEMES[(i + THEMES.length) % THEMES.length]);
+    document.querySelector('[data-theme-opt="' + state.theme + '"]').focus();
   });
   $('ranges').addEventListener('click', function (e) {
     const b = e.target.closest('[data-range]');
