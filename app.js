@@ -174,6 +174,8 @@
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'spark');
     svg.setAttribute('viewBox', '0 0 132 52');
+    svg.setAttribute('width', '132');
+    svg.setAttribute('height', '52');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
     const vals = points.filter(function (p) { return p[1] !== null; });
@@ -193,7 +195,7 @@
     return svg;
   }
 
-  const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const CLOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 
   function renderDorms() {
     const box = $('dorms');
@@ -354,7 +356,7 @@
 
   function lineSwatch(id) {
     const dash = DASH[id].length ? ' stroke-dasharray="5 4"' : '';
-    const s = svgEl('<svg viewBox="0 0 26 8" aria-hidden="true"><path d="M1 4h24" stroke-width="2.5"' + dash + '/></svg>');
+    const s = svgEl('<svg width="26" height="8" viewBox="0 0 26 8" aria-hidden="true"><path d="M1 4h24" stroke-width="2.5"' + dash + '/></svg>');
     s.style.color = seriesColor(id);
     return s;
   }

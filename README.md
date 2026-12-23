@@ -27,6 +27,10 @@
 | `config.js` | 資料來源網址、更新間隔、多久沒更新要提示 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案 |
 
+修改 `style.css`、`app.js`、`theme.js`、`config.js` 後，先在 Dorm-Bot 執行
+`node scripts/stamp-hotwater-site.js` 更新 `index.html` 裡的版本號（`?v=內容雜湊`）再發佈。
+GitHub Pages 會讓瀏覽器快取檔案 10 分鐘，少了版本號時，新的 HTML 可能搭配到快取中的舊 CSS，版面會整個跑掉。
+
 `data` 分支由伺服器自動產生（每次發佈都覆蓋成單一 commit），請勿手動修改。
 圖表使用 [Chart.js 4.4.1](https://www.chartjs.org/)。
 
