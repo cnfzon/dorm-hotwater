@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>宿舍熱水溫度</title>
+  <meta name="description" content="北科大東校區宿舍一舍、二舍的熱水出水溫度與趨勢">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1 data-i18n="title">宿舍熱水溫度</h1>
+      <p class="sub" data-i18n="subtitle">一舍、二舍的出水溫度</p>
+    </div>
+    <button id="lang" class="chip" type="button" aria-label="Switch language">English</button>
+  </header>
+
+  <main>
+    <section aria-labelledby="now-h">
+      <h2 id="now-h" class="sr-only" data-i18n="now">目前溫度</h2>
+      <div id="cards" class="cards" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="trend-h">
+      <div class="panel-head">
+        <h2 id="trend-h" data-i18n="trend">溫度趨勢</h2>
+        <div class="tabs" role="group" aria-label="range" id="ranges">
+          <button type="button" class="chip" data-range="1h">1h</button>
+          <button type="button" class="chip" data-range="5h">5h</button>
+          <button type="button" class="chip" data-range="12h">12h</button>
+          <button type="button" class="chip" data-range="24h">24h</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="trend-chart" role="img" aria-label="trend"></canvas></div>
+      <p id="trend-empty" class="empty" hidden data-i18n="noData">這段時間沒有資料</p>
+      <div id="trend-stats" class="stats"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="hist-h">
+      <div class="panel-head">
+        <h2 id="hist-h" data-i18n="history">歷史紀錄</h2>
+        <div class="tabs" role="group" aria-label="days" id="days">
+          <button type="button" class="chip" data-days="7" data-i18n="d7">7 天</button>
+          <button type="button" class="chip" data-days="30" data-i18n="d30">30 天</button>
+          <button type="button" class="chip" data-days="90" data-i18n="d90">90 天</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="daily-chart" role="img" aria-label="history"></canvas></div>
+      <details class="table-wrap">
+        <summary data-i18n="table">每日明細</summary>
+        <div class="scroll"><table id="daily-table"></table></div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p id="status" class="muted"></p>
+    <p class="muted" id="footer-note"></p>
+    <p class="muted">北科大東校區宿舍自治委員會</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
