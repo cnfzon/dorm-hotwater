@@ -16,7 +16,7 @@
 
   const TEXT = {
     zh: {
-      skip: '跳到主要內容', title: '宿舍熱水溫度', lede: '一舍、二舍熱水出水口的溫度，約每 5 分鐘更新。', now: '目前出水溫度',
+      skip: '跳到主要內容', title: '北科東宿舍熱水溫度', lede: '一舍、二舍熱水出水口的溫度，約每 5 分鐘更新。', now: '目前出水溫度',
       tSystem: '系統', tLight: '淺色', tDark: '深色', themeGroup: '主題',
       guideTitle: '怎麼看這個網頁？',
       g1t: '大數字與底色', g1: '熱水離開儲槽時的溫度。底色跟著溫度變化：越接近紅色越熱，越接近藍色越涼。',
@@ -35,9 +35,14 @@
       unavailable: '暫時讀不到資料，頁面會自動重試；也可以稍後重新整理。',
       stale: function (s) { return '已 ' + s + '沒有更新'; }, minutes: ' 分鐘', hours: ' 小時', days: ' 天',
       lang: 'English', langCode: 'en',
+      perPage: '每頁顯示', daysUnit: '天', prev: '較新', next: '較舊', pagerLabel: '每日明細分頁',
+      pageInfo: function (a, b, n) { return '第 ' + a + '–' + b + ' 天，共 ' + n + ' 天'; },
+      contactTitle: '聯絡宿委會', contactNote: '熱水、報修或宿舍生活的問題，都可以透過下面的管道找我們。',
+      lineName: 'LINE 官方帳號', lineDesc: '查熱水、包裹、報修，或找真人客服', lineCta: '加入好友',
+      igDesc: '@ntutsdc_：活動與公告', igCta: '前往追蹤',
     },
     en: {
-      skip: 'Skip to content', title: 'Dorm hot water', lede: 'Outlet temperature for Dorm 1 and Dorm 2, updated about every 5 minutes.', now: 'Outlet temperature now',
+      skip: 'Skip to content', title: 'NTUT East Dorm hot water', lede: 'Outlet temperature for Dorm 1 and Dorm 2, updated about every 5 minutes.', now: 'Outlet temperature now',
       tSystem: 'System', tLight: 'Light', tDark: 'Dark', themeGroup: 'Theme',
       guideTitle: 'How to read this page',
       g1t: 'Number and color', g1: 'The temperature of hot water leaving the tank. The background follows it: redder is hotter, bluer is cooler.',
@@ -56,6 +61,11 @@
       unavailable: 'Can’t load the data right now. The page retries on its own, or refresh later.',
       stale: function (s) { return 'No update for ' + s; }, minutes: ' min', hours: ' h', days: ' days',
       lang: '中文', langCode: 'zh-Hant',
+      perPage: 'Show', daysUnit: 'days per page', prev: 'Newer', next: 'Older', pagerLabel: 'Daily details pages',
+      pageInfo: function (a, b, n) { return 'Days ' + a + '–' + b + ' of ' + n; },
+      contactTitle: 'Contact the committee', contactNote: 'Questions about hot water, repairs or dorm life? Reach us here.',
+      lineName: 'LINE official account', lineDesc: 'Hot water, packages, repairs, or talk to staff', lineCta: 'Add friend',
+      igDesc: '@ntutsdc_: events and announcements', igCta: 'Follow',
     },
   };
   const THEMES = ['system', 'light', 'dark'];
@@ -69,6 +79,8 @@
     theme: THEMES.indexOf(load('hw_theme')) >= 0 ? load('hw_theme') : 'system',
     range: ['1h', '5h', '12h', '24h'].indexOf(load('hw_range')) >= 0 ? load('hw_range') : '24h',
     days: [7, 30, 90].indexOf(Number(load('hw_days'))) >= 0 ? Number(load('hw_days')) : 30,
+    pageSize: [7, 14, 30].indexOf(Number(load('hw_page_size'))) >= 0 ? Number(load('hw_page_size')) : 7,
+    page: 0,
     current: null, spark: null, series: null, daily: null,
     trendChart: null, dailyChart: null, ok: true, firstPaint: true,
   };
@@ -447,8 +459,23 @@
       ['min', 'max', 'avg'].forEach(function (k) { head.appendChild(el('th', '', n + ' ' + t(k))); });
     });
     const thead = el('thead'); thead.appendChild(head); table.appendChild(thead);
-    const tbody = el('tbody');
+    // 新的在上；依每頁天數切分頁
+    // 只列出至少一棟有資料的日子，避免翻到整頁都是「—」
+    const order = [];
     for (let i = dates.length - 1; i >= 0; i--) {
+      if (DORMS.some(function (id) { return s.dorms[id] && s.dorms[id].days[i].count; })) order.push(i);
+    }
+    const pages = Math.max(1, Math.ceil(order.length / state.pageSize));
+    state.page = Math.min(Math.max(0, state.page), pages - 1);
+    const start = state.page * state.pageSize;
+    const shown = order.slice(start, start + state.pageSize);
+    $('page-info').textContent = TEXT[state.lang].pageInfo(start + 1, start + shown.length, order.length);
+    $('page-prev').disabled = state.page === 0;
+    $('page-next').disabled = state.page >= pages - 1;
+    $('page-size').value = String(state.pageSize);
+    $('pager').hidden = pages <= 1 && order.length <= 7;
+    const tbody = el('tbody');
+    for (const i of shown) {
       const tr = el('tr');
       tr.appendChild(el('td', '', dates[i].replace(/-/g, '/')));
       DORMS.forEach(function (id) {
@@ -479,6 +506,7 @@
     document.querySelectorAll('#days [data-days]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-days')) === state.days));
     });
+    $('pager').setAttribute('aria-label', t('pagerLabel'));
     applyTheme();
   }
 
@@ -542,9 +570,20 @@
     const b = e.target.closest('[data-days]');
     if (!b) return;
     state.days = Number(b.getAttribute('data-days'));
+    state.page = 0;
     save('hw_days', state.days);
     refresh({ daily: true });
   });
+
+  // 每日明細分頁：只重畫表格與圖表（資料已在手上，不重新下載）
+  $('page-size').addEventListener('change', function (e) {
+    state.pageSize = Number(e.target.value) || 7;
+    state.page = 0;
+    save('hw_page_size', state.pageSize);
+    renderDaily();
+  });
+  $('page-prev').addEventListener('click', function () { state.page--; renderDaily(); });
+  $('page-next').addEventListener('click', function () { state.page++; renderDaily(); });
 
   // 定時更新；分頁在背景時暫停，回到前景時立即更新
   setInterval(function () { if (!document.hidden) refresh({ current: true, series: true }); }, REFRESH_MS);

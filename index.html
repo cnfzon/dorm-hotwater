@@ -7,13 +7,13 @@
         content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <title>宿舍熱水溫度</title>
+  <title>北科東宿舍熱水溫度</title>
   <meta name="description" content="北科大東校區一舍、二舍熱水出水口的溫度與變化">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='12' y='3' width='8' height='19' rx='4' fill='%23E8742C'/%3E%3Ccircle cx='16' cy='24' r='6' fill='%23D9362B'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=00af1fb23d">
+  <link rel="stylesheet" href="style.css?v=0f19a5f057">
   <!-- 在畫面繪製前套用使用者選的主題，避免閃一下 -->
   <script src="theme.js?v=b4c7e0a7fc"></script>
 </head>
@@ -22,7 +22,7 @@
 
   <header class="masthead">
     <div class="title-block">
-      <h1 data-i18n="title">宿舍熱水溫度</h1>
+      <h1 data-i18n="title">北科東宿舍熱水溫度</h1>
       <p class="lede" data-i18n="lede">一舍、二舍熱水出水口的溫度，約每 5 分鐘更新。</p>
     </div>
     <div class="controls">
@@ -92,17 +92,69 @@
       <details class="table-wrap">
         <summary data-i18n="table">每日明細</summary>
         <div class="scroll"><table id="daily-table"></table></div>
+        <nav class="pager" aria-label="每日明細分頁" id="pager" hidden>
+          <label class="pager-size">
+            <span data-i18n="perPage">每頁顯示</span>
+            <select id="page-size">
+              <option value="7">7</option>
+              <option value="14">14</option>
+              <option value="30">30</option>
+            </select>
+            <span data-i18n="daysUnit">天</span>
+          </label>
+          <div class="pager-nav">
+            <button type="button" id="page-prev">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+              <span data-i18n="prev">較新</span>
+            </button>
+            <span id="page-info" aria-live="polite"></span>
+            <button type="button" id="page-next">
+              <span data-i18n="next">較舊</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </nav>
       </details>
     </section>
   </main>
 
   <footer class="foot">
-    <p role="status" aria-atomic="true" id="status"></p>
-    <p data-i18n="org">北科大東校區宿舍自治委員會</p>
+    <section class="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h" data-i18n="contactTitle">聯絡宿委會</h2>
+      <p class="note" data-i18n="contactNote">熱水、報修或宿舍生活的問題，都可以透過下面的管道找我們。</p>
+      <div class="contact-list">
+        <a class="contact-item" href="https://lin.ee/XmBglAp" target="_blank" rel="noopener noreferrer">
+          <img class="qr" src="qr-line.svg" width="132" height="132" alt="LINE 官方帳號 QR code">
+          <span class="contact-text">
+            <span class="contact-name">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h.01M12 9.5h.01M16 9.5h.01" stroke-width="2.6"/></svg>
+              <span data-i18n="lineName">LINE 官方帳號</span>
+            </span>
+            <span class="contact-desc" data-i18n="lineDesc">查熱水、包裹、報修，或找真人客服</span>
+            <span class="contact-cta" data-i18n="lineCta">加入好友</span>
+          </span>
+        </a>
+        <a class="contact-item" href="https://www.instagram.com/ntutsdc_" target="_blank" rel="noopener noreferrer">
+          <img class="qr" src="qr-instagram.svg" width="132" height="132" alt="Instagram @ntutsdc_ QR code">
+          <span class="contact-text">
+            <span class="contact-name">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01" stroke-width="2.6"/></svg>
+              <span>Instagram</span>
+            </span>
+            <span class="contact-desc" data-i18n="igDesc">@ntutsdc_：活動與公告</span>
+            <span class="contact-cta" data-i18n="igCta">前往追蹤</span>
+          </span>
+        </a>
+      </div>
+    </section>
+    <div class="foot-meta">
+      <p role="status" aria-atomic="true" id="status"></p>
+      <p data-i18n="org">北科大東校區宿舍自治委員會</p>
+    </div>
   </footer>
 
   <script src="config.js?v=a9b3e182da"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="app.js?v=90bf44f113"></script>
+  <script src="app.js?v=b4ed493421"></script>
 </body>
 </html>

@@ -148,10 +148,50 @@ th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: ri
 th { color: var(--pipe); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; }
 
-.foot { padding-top: 18px; padding-bottom: 40px; color: var(--pipe); font-size: .88rem; }
-.foot p { margin: 2px 0; }
+/* ── 每日明細分頁 ─────────────────────────────────── */
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.pager[hidden] { display: none; }
+.pager-size { display: inline-flex; align-items: center; gap: 8px; color: var(--pipe); font-size: .9rem; }
+.pager-size select {
+  min-height: 40px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--paper); color: var(--ink); font: inherit;
+}
+.pager-nav { display: inline-flex; align-items: center; gap: 10px; }
+.pager-nav button {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink-2); font-size: .9rem;
+}
+.pager-nav button:disabled { opacity: .4; cursor: default; }
+.pager-nav svg { width: 16px; height: 16px; }
+#page-info { color: var(--pipe); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+/* ── 頁尾：聯絡方式 ─────────────────────────────────── */
+.foot { padding-top: 28px; padding-bottom: 40px; color: var(--pipe); font-size: .88rem; }
+.contact h2 { color: var(--ink); }
+.contact-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0; border-top: 1px solid var(--rule); margin-top: 6px; }
+.contact-item {
+  display: flex; align-items: center; gap: 18px; padding: 18px 0; color: var(--ink); text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+.contact-item + .contact-item { padding-left: 24px; border-left: 1px solid var(--rule); }
+.qr {
+  flex: none; width: 112px; height: 112px; padding: 6px; border-radius: 6px;
+  background: #fff; /* QR 碼需要淺色底才掃得到，深色主題下也維持白底 */
+}
+.contact-text { display: grid; gap: 4px; }
+.contact-name { display: inline-flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; }
+.contact-name svg { width: 20px; height: 20px; }
+.contact-desc { color: var(--ink-2); font-size: .9rem; }
+.contact-cta { color: var(--focus); font-weight: 700; font-size: .9rem; }
+.contact-item:hover .contact-cta, .contact-item:focus-visible .contact-cta { text-decoration: underline; text-underline-offset: 3px; }
+.foot-meta { margin-top: 18px; }
+.foot-meta p { margin: 2px 0; }
 
 @media (max-width: 640px) {
+  .qr { display: none; } /* 手機上直接點連結即可，掃描自己的螢幕沒有意義 */
+  .contact-item + .contact-item { padding-left: 0; border-left: 0; }
+  .pager { flex-direction: column; align-items: stretch; }
+  .pager-nav { justify-content: space-between; }
   .dorm + .dorm { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
   .opt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .chart-box { height: 240px; }

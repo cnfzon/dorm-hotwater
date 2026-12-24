@@ -26,6 +26,7 @@
 | `theme.js` | 深色／淺色／跟隨系統主題，在畫面繪製前套用，避免閃爍 |
 | `config.js` | 資料來源網址、更新間隔、多久沒更新要提示 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案 |
+| `qr-line.svg`、`qr-instagram.svg` | 頁尾聯絡方式的 QR code（由網址產生的向量圖，已掃描驗證） |
 
 修改 `style.css`、`app.js`、`theme.js`、`config.js` 後，先在 Dorm-Bot 執行
 `node scripts/stamp-hotwater-site.js` 更新 `index.html` 裡的版本號（`?v=內容雜湊`）再發佈。
