@@ -204,3 +204,94 @@ th:first-child, td:first-child { text-align: left; }
   .scale-mark.enter { animation: none; }
   .chev { transition: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+ * 設備監控圖（plant.html）
+ * 配置依廠商監控軟體；外觀沿用本站：儲槽依溫度著色，其餘保持安靜。
+ * ══════════════════════════════════════════════════════════════ */
+:root { --p-hot: #d0473a; --p-ret: #d99a3a; --p-cold: #3f7fc4; --p-use: #8a63b8; --vessel-edge: #8193a1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --p-hot: #e2675a; --p-ret: #e0aa55; --p-cold: #6aa6e6; --p-use: #ad8ad6; --vessel-edge: #4d6170; }
+}
+:root[data-theme="dark"] { --p-hot: #e2675a; --p-ret: #e0aa55; --p-cold: #6aa6e6; --p-use: #ad8ad6; --vessel-edge: #4d6170; }
+
+.back { display: inline-block; margin-bottom: 8px; color: var(--focus); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.back::before { content: "‹ "; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.plant-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; border-top: 6px solid var(--ink); }
+.capture { margin: 0; display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; font-variant-numeric: tabular-nums; }
+.capture strong { font-weight: 700; }
+.capture .warn { color: var(--stale); font-weight: 700; font-size: .9rem; }
+
+.diagram-wrap { margin: 0 0 8px; }
+.diagram-scroll { overflow-x: auto; border: 1px solid var(--rule); background: var(--paper-2); }
+#diagram { display: block; width: 100%; min-width: 760px; height: auto; }
+/* 文字加底色描邊：壓在管線上也讀得清楚 */
+#diagram text { fill: var(--ink); font-family: "Noto Sans TC", system-ui, sans-serif;
+  paint-order: stroke; stroke: var(--paper-2); stroke-width: 4px; stroke-linejoin: round; }
+#diagram .plate-k, #diagram .plate-v { stroke: var(--paper); }
+#diagram .pipe { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+#diagram .pipe-hot { stroke: var(--p-hot); }
+#diagram .pipe-ret { stroke: var(--p-ret); }
+#diagram .pipe-cold { stroke: var(--p-cold); }
+#diagram .pipe-use { stroke: var(--p-use); }
+#diagram .pipe-end { font-size: 15px; font-weight: 700; fill: var(--ink-2); }
+#diagram .vessel { stroke: var(--vessel-edge); stroke-width: 2; }
+#diagram .stand { fill: none; stroke: var(--vessel-edge); stroke-width: 4; }
+#diagram .plate { fill: var(--paper); stroke: var(--rule); stroke-width: 1.5; }
+#diagram .plate-k { font-size: 14px; font-weight: 700; fill: var(--pipe); }
+#diagram .plate-v { font-family: "Big Shoulders Display", "Noto Sans TC", sans-serif; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#diagram .plate-v.is-na { font-family: "Noto Sans TC", sans-serif; font-size: 14px; font-weight: 500; fill: var(--stale); }
+#diagram .tag { font-size: 13px; font-weight: 700; fill: var(--ink-2); }
+#diagram .unit-name { font-size: 15px; font-weight: 700; }
+#diagram .off-note { font-size: 13px; fill: var(--pipe); }
+#diagram .is-off .vessel { stroke-dasharray: 6 5; }
+#diagram .outlet-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 2 6; }
+#diagram .hp-box { fill: var(--paper); stroke: var(--vessel-edge); stroke-width: 2; }
+#diagram .hp-grille { fill: var(--paper-2); stroke: var(--vessel-edge); stroke-width: 1.5; }
+#diagram .pump { fill: var(--paper); stroke: var(--vessel-edge); stroke-width: 2; stroke-dasharray: 4 3; }
+#diagram .pump-x { stroke: var(--pipe); stroke-width: 2; }
+#diagram .pump-name { font-size: 13px; fill: var(--ink-2); }
+#diagram .leader { stroke: var(--pipe); stroke-width: 1.5; stroke-dasharray: 3 3; }
+#diagram .probe-dot { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+#diagram .is-link { cursor: pointer; }
+#diagram .is-link:hover .vessel, #diagram .is-link:focus .vessel { stroke: var(--focus); stroke-width: 3.5; }
+#diagram .is-link:focus { outline: none; }
+#diagram .is-link:focus .plate { stroke: var(--focus); stroke-width: 3; }
+
+.legend { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; margin-top: 10px; color: var(--ink-2); font-size: .88rem; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .ln { display: inline-block; width: 24px; height: 5px; border-radius: 3px; }
+.legend .ln-hot { background: var(--p-hot); } .legend .ln-ret { background: var(--p-ret); }
+.legend .ln-cold { background: var(--p-cold); } .legend .ln-use { background: var(--p-use); }
+.legend .sw-off { display: inline-block; width: 16px; height: 16px; border: 2px dashed var(--vessel-edge); border-radius: 4px; }
+.legend > span:last-child { color: var(--pipe); }
+
+.point-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
+.point { padding: 16px 18px 14px 0; border-bottom: 1px solid var(--rule); position: relative; transition: background .6s; }
+.point::before { content: ""; position: absolute; left: -12px; top: 18px; bottom: 18px; width: 4px; border-radius: 2px; background: var(--t, var(--rule)); }
+.point.flash { background: color-mix(in srgb, var(--focus) 12%, transparent); }
+.point-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.point h3 { margin: 0; font-size: 1rem; }
+.point-sub { color: var(--pipe); font-size: .82rem; }
+.point-now { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.point-pv { font-family: "Big Shoulders Display", "Noto Sans TC", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.point-unit { color: var(--ink-2); font-size: .85rem; font-weight: 700; }
+.point-sp { width: 100%; text-align: right; color: var(--pipe); font-size: .82rem; }
+.point-chart { position: relative; height: 150px; margin-top: 8px; }
+.point-stats { display: flex; gap: 16px; margin-top: 6px; font-size: .88rem; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.point-stats small { color: var(--pipe); margin-right: 4px; }
+#now-table td:nth-child(n+4), #now-table th:nth-child(n+4) { text-align: right; }
+#now-table td:nth-child(2), #now-table th:nth-child(2), #now-table td:nth-child(3), #now-table th:nth-child(3) { text-align: left; }
+@media (max-width: 640px) {
+  .point { padding-right: 0; }
+  .point::before { left: -10px; }
+}
+@media (prefers-reduced-motion: reduce) { .point { transition: none; } }
+
+/* 首頁頁尾的設備監控圖連結 */
+.dev-link { color: var(--focus); font-weight: 500; text-decoration: none; }
+.dev-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.swipe-hint { display: none; margin: 0 0 6px; color: var(--pipe); font-size: .85rem; }
+@media (max-width: 760px) { .swipe-hint { display: block; } }

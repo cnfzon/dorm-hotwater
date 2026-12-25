@@ -24,6 +24,7 @@
 |---|---|
 | `index.html`、`style.css`、`app.js` | 頁面、版面（手機版面）、圖表、使用說明與中英文切換 |
 | `theme.js` | 深色／淺色／跟隨系統主題，在畫面繪製前套用，避免閃爍 |
+| `plant.html`、`plant.js` | 設備監控圖：依廠商監控軟體配置的系統圖、各測點溫度圖與目前數值（讀取 `data` 分支的 `dev/*.json`） |
 | `config.js` | 資料來源網址、更新間隔、多久沒更新要提示 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案 |
 | `qr-line.svg`、`qr-instagram.svg` | 頁尾聯絡方式的 QR code（由網址產生的向量圖，已掃描驗證） |

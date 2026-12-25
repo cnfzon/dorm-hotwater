@@ -40,6 +40,7 @@
       contactTitle: '聯絡宿委會', contactNote: '熱水、報修或宿舍生活的問題，都可以透過下面的管道找我們。',
       lineName: 'LINE 官方帳號', lineDesc: '查熱水、包裹、報修，或找真人客服', lineCta: '加入好友',
       igDesc: '@ntutsdc_：活動與公告', igCta: '前往追蹤',
+      devLink: '設備監控圖：各儲槽與進水的完整溫度（開發者）',
     },
     en: {
       skip: 'Skip to content', title: 'NTUT East Dorm hot water', lede: 'Outlet temperature for Dorm 1 and Dorm 2, updated about every 5 minutes.', now: 'Outlet temperature now',
@@ -66,6 +67,7 @@
       contactTitle: 'Contact the committee', contactNote: 'Questions about hot water, repairs or dorm life? Reach us here.',
       lineName: 'LINE official account', lineDesc: 'Hot water, packages, repairs, or talk to staff', lineCta: 'Add friend',
       igDesc: '@ntutsdc_: events and announcements', igCta: 'Follow',
+      devLink: 'Plant view: every tank and inlet reading (for developers)',
     },
   };
   const THEMES = ['system', 'light', 'dark'];
