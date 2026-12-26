@@ -206,7 +206,7 @@ th:first-child, td:first-child { text-align: left; }
 }
 
 /* ══════════════════════════════════════════════════════════════
- * 設備監控圖（plant.html）
+ * 系統圖頁面
  * 配置依廠商監控軟體；外觀沿用本站：儲槽依溫度著色，其餘保持安靜。
  * ══════════════════════════════════════════════════════════════ */
 :root { --p-hot: #d0473a; --p-ret: #d99a3a; --p-cold: #3f7fc4; --p-use: #8a63b8; --vessel-edge: #8193a1; }
@@ -288,10 +288,6 @@ th:first-child, td:first-child { text-align: left; }
   .point::before { left: -10px; }
 }
 @media (prefers-reduced-motion: reduce) { .point { transition: none; } }
-
-/* 首頁頁尾的設備監控圖連結 */
-.dev-link { color: var(--focus); font-weight: 500; text-decoration: none; }
-.dev-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .swipe-hint { display: none; margin: 0 0 6px; color: var(--pipe); font-size: .85rem; }
 @media (max-width: 760px) { .swipe-hint { display: block; } }
