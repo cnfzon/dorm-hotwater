@@ -1,5 +1,7 @@
 /* 設備監控圖：依廠商監控軟體的設備配置繪製一舍、二舍的熱水系統，標上每個測點的即時溫度，
  * 下方是各測點的溫度變化圖。資料來源：config.js 的 dataBase + /dev/*.json（伺服器每 5 分鐘發佈）。
+ * 資料以 AES-256-GCM 加密，金鑰在網址 #k= 之後（不會送到伺服器），解密只在瀏覽器裡進行；
+ * 加密格式與 Dorm-Bot 的 src/hotwater/seal.ts 一致。
  * 熱泵運轉狀態、循環泵狀態沒有擷取，圖上一律標為「未監測」，不顯示推測值。 */
 (function () {
   'use strict';
@@ -107,7 +109,9 @@
       capture: function (s) { return '擷取時間 ' + s; }, partial: '這一筆有部分欄位沒讀到', stale: function (s) { return '已 ' + s + '沒有更新'; },
       minutes: ' 分鐘', hours: ' 小時', days: ' 天',
       fetched: function (s) { return '頁面在 ' + s + ' 取得最新資料'; }, unavailable: '暫時讀不到資料，頁面會自動重試；也可以稍後重新整理。',
-      noData: '這段時間沒有資料', na: '沒讀到', offline: '未監測', stopAt: '排程停止', notMonitored: '狀態未監測',
+      noData: '這段時間沒有資料',
+      gateTitle: { none: '需要專用連結', bad: '這個連結無法使用' },
+      gateBody: { none: '這個頁面的資料有加密，請用完整的專用連結開啟（網址最後要有 #k= 開頭的一段）。', bad: '連結可能複製不完整，或已經更換。請向管理員索取新的連結。' }, na: '沒讀到', offline: '未監測', stopAt: '排程停止', notMonitored: '狀態未監測',
       role: { tank: '熱水槽', storage: '儲水槽', outlet: '出水溫度', inlet: '自來水進水（冷水）' },
       th: ['測點', '名稱', '用途', 'PV', 'SP'], hpRole: '熱泵排程停止溫度（設定值）',
       min: '最低', max: '最高', avg: '平均', lang: 'English', langCode: 'en',
@@ -130,7 +134,9 @@
       capture: function (s) { return 'Captured ' + s; }, partial: 'Some fields were not read in this capture', stale: function (s) { return 'No update for ' + s; },
       minutes: ' min', hours: ' h', days: ' days',
       fetched: function (s) { return 'Latest data fetched at ' + s; }, unavailable: 'Can’t load the data right now. The page retries on its own.',
-      noData: 'No data in this period', na: 'not read', offline: 'not monitored', stopAt: 'Stops at', notMonitored: 'status not monitored',
+      noData: 'No data in this period',
+      gateTitle: { none: 'Private link required', bad: 'This link does not work' },
+      gateBody: { none: 'The data on this page is encrypted. Open it with the full private link (the address ends with a part starting with #k=).', bad: 'The link may be incomplete, or it may have been replaced. Ask an administrator for the current one.' }, na: 'not read', offline: 'not monitored', stopAt: 'Stops at', notMonitored: 'status not monitored',
       role: { tank: 'Hot water tank', storage: 'Storage tank', outlet: 'Outlet', inlet: 'Mains inlet (cold)' },
       th: ['Point', 'Name', 'Role', 'PV', 'SP'], hpRole: 'Heat pump stop temperature (setting)',
       min: 'Low', max: 'High', avg: 'Avg', lang: '中文', langCode: 'zh-Hant',
@@ -144,6 +150,7 @@
     dorm: load('hw_plant_dorm') === 'dorm_2' ? 'dorm_2' : 'dorm_1',
     range: ['1h', '5h', '12h', '24h', '7d', '90d'].indexOf(load('hw_plant_range')) >= 0 ? load('hw_plant_range') : '24h',
     current: null, series: null, daily: null, charts: [], ok: true,
+    key: null, gate: null,   // gate：null 可顯示資料、'none' 沒有金鑰、'bad' 金鑰錯誤
   };
 
   // ── 工具 ────────────────────────────────────────────────────
@@ -188,7 +195,29 @@
   async function getJSON(name) {
     const res = await fetch(SOURCE + '/dev/' + name + '.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
+    return unseal('dev/' + name + '.json', await res.json());
+  }
+
+  // ── 解密 ────────────────────────────────────────────────────
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  /** 從網址 #k= 匯入金鑰；設定 state.key 與 state.gate */
+  async function importKey() {
+    const m = /[#&]k=([^&]*)/.exec(location.hash);
+    state.key = null; state.current = null; state.series = null; state.daily = null;
+    if (!m) { state.gate = 'none'; return; }
+    if (!/^[A-Za-z0-9_-]{43}$/.test(m[1])) { state.gate = 'bad'; return; }
+    try {
+      state.key = await crypto.subtle.importKey('raw', b64(m[1].replace(/-/g, '+').replace(/_/g, '/') + '='), 'AES-GCM', false, ['decrypt']);
+      state.gate = null;
+    } catch (e) { state.gate = 'bad'; }
+  }
+  async function unseal(path, box) {
+    if (!box || box.v !== 1 || !box.iv || !box.data) throw new Error('not sealed');
+    let plain;
+    try {
+      plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv), additionalData: new TextEncoder().encode(path) }, state.key, b64(box.data));
+    } catch (e) { const err = new Error('decrypt'); err.badKey = true; throw err; }
+    return JSON.parse(new TextDecoder().decode(plain));
   }
 
   // ── 系統圖 ──────────────────────────────────────────────────
@@ -294,7 +323,7 @@
     const pipes = sv('g', { class: 'pipes' });
     L.pipes.forEach(function (p) { pipes.appendChild(sv('path', { d: p.d, class: 'pipe pipe-' + p.kind })); });
     svg.appendChild(pipes);
-    svg.setAttribute('viewBox', '0 0 1200 ' + (L.h || 720));
+    svg.setAttribute('viewBox', '0 -14 1200 ' + ((L.h || 720) + 14));   // 上方留白給出水標籤
     L.ends.forEach(function (e) { svg.appendChild(sv('text', { x: e.x, y: e.y, class: 'pipe-end' }, e.text)); });
     L.items.forEach(function (item) {
       if (item.type === 'tank' || item.type === 'htank') svg.appendChild(tankGroup(item, d));
@@ -407,7 +436,7 @@
         datasets.push({ label: 'SP', data: [{ x: x0, y: tk.sp }, { x: x1, y: tk.sp }], borderColor: ink, borderWidth: 1.25, borderDash: [5, 4], pointRadius: 0, fill: false });
       }
       const xScale = isDaily
-        ? { type: 'linear', min: 0, max: labels.length - 1, ticks: { color: pipe, maxRotation: 0, autoSkipPadding: 14, callback: function (v) { const s = labels[v]; return s ? s.slice(5).replace('-', '/') : ''; } } }
+        ? { type: 'linear', min: 0, max: labels.length - 1, ticks: { color: pipe, maxRotation: 0, autoSkipPadding: 14, includeBounds: false, callback: function (v) { const s = labels[v]; return s ? s.slice(5).replace('-', '/') : ''; } } }
         : {
           type: 'linear', min: src.from, max: src.to,
           afterBuildTicks: function (axis) { axis.ticks = alignedTicks(src.from, src.to, TICK_STEP_MIN[state.range] || 60); },
@@ -487,6 +516,14 @@
   }
   function renderAll() {
     applyText();
+    $('gate').hidden = !state.gate;
+    $('plant').hidden = !!state.gate;
+    if (state.gate) {
+      $('gate-title').textContent = t('gateTitle')[state.gate];
+      $('gate-body').textContent = t('gateBody')[state.gate];
+      $('status').textContent = '';
+      return;
+    }
     renderDiagram();
     renderCapture();
     renderCharts();
@@ -495,12 +532,15 @@
   }
 
   async function refresh(what) {
+    if (!state.key) { renderAll(); return; }
     const jobs = [];
     if (what.current) jobs.push(getJSON('current').then(function (d) { state.current = d; }));
     if (what.series && state.range !== '90d') jobs.push(getJSON('series-' + state.range).then(function (d) { state.series = d; }));
     if (what.series && state.range === '90d') jobs.push(getJSON('daily-90').then(function (d) { state.daily = d; }));
     const r = await Promise.allSettled(jobs);
     state.ok = r.every(function (x) { return x.status === 'fulfilled'; });
+    // 金鑰更換後，舊連結開著的頁面也要停止顯示；換回可用的金鑰時恢復
+    state.gate = r.some(function (x) { return x.status === 'rejected' && x.reason && x.reason.badKey; }) ? 'bad' : null;
     renderAll();
   }
 
@@ -529,6 +569,11 @@
     if (mq.addEventListener) mq.addEventListener('change', function () { if (state.theme === 'system') renderAll(); });
   }
 
+  // 「跳到主要內容」不改網址，避免蓋掉 # 後面的金鑰
+  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); $('main').focus(); });
+  function start() { importKey().then(function () { return refresh({ current: true, series: true }); }); }
+  window.addEventListener('hashchange', start);
+
   applyText();
-  refresh({ current: true, series: true });
+  start();
 })();

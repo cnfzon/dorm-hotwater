@@ -219,6 +219,11 @@ th:first-child, td:first-child { text-align: left; }
 .back::before { content: "‹ "; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .plant-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; border-top: 6px solid var(--ink); }
+.gate { padding: 40px 0 56px; border-top: 6px solid var(--ink); }
+.gate h2 { margin: 0 0 8px; }
+.gate p { margin: 0; max-width: 60ch; color: var(--pipe); }
+.gate[hidden], #plant[hidden] { display: none; }
+#main:focus { outline: none; }
 .capture { margin: 0; display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; font-variant-numeric: tabular-nums; }
 .capture strong { font-weight: 700; }
 .capture .warn { color: var(--stale); font-weight: 700; font-size: .9rem; }

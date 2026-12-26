@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=c70a851baa">
+  <link rel="stylesheet" href="style.css?v=fc57de3946">
   <script src="theme.js?v=b4c7e0a7fc"></script>
 </head>
 <body class="plant-page">
@@ -45,7 +45,12 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
+    <section id="gate" class="gate" role="status" hidden>
+      <h2 id="gate-title"></h2>
+      <p id="gate-body"></p>
+    </section>
+    <div id="plant">
     <div class="plant-bar">
       <div class="seg" role="group" aria-label="宿舍" id="dorm-tabs">
         <button type="button" data-dorm="dorm_1" data-i18n="dorm1">一舍熱水系統</button>
@@ -102,6 +107,7 @@
       <h2 id="table-h" data-i18n="tableTitle">目前數值一覽</h2>
       <div class="scroll"><table id="now-table"></table></div>
     </section>
+    </div>
   </main>
 
   <footer class="foot">
@@ -112,7 +118,8 @@
   </footer>
 
   <script src="config.js?v=a9b3e182da"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="plant.js?v=c419e63482"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+          integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+  <script src="plant.js?v=92721d0f60"></script>
 </body>
 </html>
